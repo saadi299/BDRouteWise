@@ -17,15 +17,21 @@ npm install
 ```bash
 cp .env.example .env
 ```
-Edit `.env` and set `DATABASE_URL`. For Docker Postgres (recommended), use:
+Edit `.env` and set `DATABASE_URL`. For Docker Postgres (recommended), use port **5433** (Compose maps 5433→5432 to avoid conflict with local Postgres):
 ```env
-DATABASE_URL="postgresql://bdroutewise:bdroutewise@localhost:5432/bdroutewise?schema=public"
+DATABASE_URL="postgresql://bdroutewise:bdroutewise@localhost:5433/bdroutewise?schema=public"
 ```
 
-**3. Start PostgreSQL (Docker)**
+**3. Start PostgreSQL and Adminer (Docker)**
 ```bash
-docker compose up -d db
+docker compose up -d db adminer
 ```
+- **Adminer** (DB UI): open **http://localhost:8080**. Log in with:
+  - **System:** PostgreSQL  
+  - **Server:** `db`  
+  - **Username:** `bdroutewise`  
+  - **Password:** `bdroutewise`  
+  - **Database:** `bdroutewise`  
 
 **4. Create database tables**
 ```bash
@@ -98,7 +104,7 @@ Controlled by **database settings** (no code change):
 
 ## Docker
 
-- **DB only:** `docker compose up -d db` then use `DATABASE_URL` in `.env`.
+- **DB + Adminer:** `docker compose up -d db adminer`. Postgres is on host port **5433**; **Adminer** is at **http://localhost:8080**. Log in with System: **PostgreSQL**, Server: **db**, Username: **bdroutewise**, Password: **bdroutewise**, Database: **bdroutewise**.
 - **Full app:** Build with `docker build -t bdroutewise .`. Run with `DATABASE_URL` set to your Postgres. For standalone Next.js output, run migrations before starting (e.g. in an entrypoint script or CI).
 
 ## Security
