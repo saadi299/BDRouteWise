@@ -1,0 +1,110 @@
+// BDRouteWise – Production schema
+// Multi-country, configurable pricing (distance / time / fuel)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Country {
+  id        String   @id @default(cuid())
+  code      String   @unique // e.g. BD, IN, AU, CA
+  name      String
+  currency  String   // ISO 4217 e.g. BDT, INR, AUD, CAD
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  regions      Region[]
+  fuelPrices   FuelPrice[]
+  pricingSettings PricingSetting[]
+}
+
+model Region {
+  id        String   @id @default(cuid())
+  countryId String
+  code      String   // e.g. DHAKA, BANGALORE
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  country   Country   @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  fuelPrices FuelPrice[]
+
+  @@unique([countryId, code])
+  @@index([countryId])
+}
+
+model Vehicle {
+  id                 String   @id @default(cuid())
+  make               String
+  model              String
+  year               Int
+  fuelType           String   // PETROL | DIESEL | HYBRID | ELECTRIC
+  officialLPer100Km  Decimal? @db.Decimal(10, 4) // null for ELECTRIC
+  officialKwhPer100Km Decimal? @db.Decimal(10, 4) // null for non-EV
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  tripCalculations TripCalculation[]
+
+  @@index([fuelType])
+}
+
+model FuelPrice {
+  id        String   @id @default(cuid())
+  countryId String
+  regionId  String?  // null = country-level default
+  fuelType  String   // PETROL | DIESEL | HYBRID | ELECTRIC
+  price     Decimal  @db.Decimal(12, 4) // per unit (L or kWh)
+  timestamp DateTime @default(now())
+
+  country Country  @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  region  Region?  @relation(fields: [regionId], references: [id], onDelete: Cascade)
+
+  @@index([countryId, regionId, fuelType])
+  @@index([countryId, fuelType])
+}
+
+model PricingSetting {
+  id                    String   @id @default(cuid())
+  countryId             String?  // null = global default
+  enableDistancePricing  Boolean  @default(true)
+  enableTimePricing     Boolean  @default(true)
+  enableFuelPricing     Boolean  @default(false)
+  pricePerKm            Decimal  @db.Decimal(12, 4)
+  pricePerMinute        Decimal  @db.Decimal(12, 4)
+  currency              String
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  country Country @relation(fields: [countryId], references: [id], onDelete: Cascade)
+
+  @@unique([countryId]) // one settings row per country; one global (countryId null)
+  @@index([countryId])
+}
+
+model TripCalculation {
+  id               String   @id @default(cuid())
+  vehicleId        String
+  tripKm           Decimal  @db.Decimal(10, 4)
+  pickupKm         Decimal  @db.Decimal(10, 4)
+  durationMinutes  Int
+  distanceCost     Decimal  @db.Decimal(12, 4)
+  timeCost         Decimal  @db.Decimal(12, 4)
+  fuelCost         Decimal  @db.Decimal(12, 4)
+  totalFare        Decimal  @db.Decimal(12, 4)
+  currency         String
+  countryCode      String?
+  regionCode       String?
+  timestamp        DateTime @default(now())
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+
+  @@index([vehicleId])
+  @@index([timestamp])
+  @@index([countryCode, timestamp])
+}
