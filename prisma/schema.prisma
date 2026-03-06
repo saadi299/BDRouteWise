@@ -81,7 +81,7 @@ model PricingSetting {
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
 
-  country Country @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  country Country? @relation(fields: [countryId], references: [id], onDelete: Cascade)
 
   @@unique([countryId]) // one settings row per country; one global (countryId null)
   @@index([countryId])

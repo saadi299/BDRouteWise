@@ -19,7 +19,7 @@ export async function getSettings(countryCode?: string) {
       if (byCountry) return byCountry;
     }
   }
-  return prisma.pricingSetting.findUnique({
+  return prisma.pricingSetting.findFirst({
     where: { countryId: null },
   });
 }
@@ -28,13 +28,13 @@ export async function getSettings(countryCode?: string) {
  * Ensure at least one settings row exists (global default).
  */
 export async function ensureDefaultSettings() {
-  const existing = await prisma.pricingSetting.findUnique({
+  const existing = await prisma.pricingSetting.findFirst({
     where: { countryId: null },
   });
   if (existing) return existing;
   return prisma.pricingSetting.create({
     data: {
-      countryId: null,
+      countryId: null as unknown as undefined,
       enableDistancePricing: true,
       enableTimePricing: true,
       enableFuelPricing: false,
@@ -46,14 +46,14 @@ export async function ensureDefaultSettings() {
 }
 
 export async function updateSettings(input: UpdateSettingsInput) {
-  const countryId = input.countryId ?? null;
-  let row = await prisma.pricingSetting.findUnique({
-    where: { countryId },
+  const countryId = input.countryId ?? undefined;
+  let row = await prisma.pricingSetting.findFirst({
+    where: { countryId: countryId ?? null },
   });
   if (!row) {
     row = await prisma.pricingSetting.create({
       data: {
-        countryId,
+        countryId: countryId ?? null,
         enableDistancePricing: true,
         enableTimePricing: true,
         enableFuelPricing: false,

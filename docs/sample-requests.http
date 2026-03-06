@@ -1,0 +1,74 @@
+### BDRouteWise – Example API calls
+### Use with REST Client (VS Code) or curl. Replace {{base}} with http://localhost:3000
+### Replace {{countryId}}, {{vehicleId}} with IDs from previous responses.
+
+@base = http://localhost:3000
+
+### 1) Create country
+POST {{base}}/api/countries
+Content-Type: application/json
+
+{
+  "code": "BD",
+  "name": "Bangladesh",
+  "currency": "BDT"
+}
+
+### 2) List countries
+GET {{base}}/api/countries
+
+### 3) Create region (use countryId from step 1)
+# POST {{base}}/api/regions
+# Content-Type: application/json
+# {"countryId": "{{countryId}}", "code": "DHAKA", "name": "Dhaka"}
+
+### 4) Create vehicle (petrol)
+POST {{base}}/api/vehicles
+Content-Type: application/json
+
+{
+  "make": "Toyota",
+  "model": "Camry",
+  "year": 2022,
+  "fuelType": "PETROL",
+  "officialLPer100Km": 6.5
+}
+
+### 5) Get vehicles
+GET {{base}}/api/vehicles
+
+### 6) Get settings (ensure default exists)
+GET {{base}}/api/settings
+
+### 7) Update settings (use countryId from step 1 for country-specific, or omit for global)
+PUT {{base}}/api/settings
+Content-Type: application/json
+
+{
+  "enableDistancePricing": true,
+  "enableTimePricing": true,
+  "enableFuelPricing": false,
+  "pricePerKm": 2.5,
+  "pricePerMinute": 0.3,
+  "currency": "BDT"
+}
+
+### 8) Create fuel price (use countryId from step 1)
+# POST {{base}}/api/fuel-prices
+# Content-Type: application/json
+# {"countryId": "{{countryId}}", "fuelType": "PETROL", "price": 1.25}
+
+### 9) Get latest fuel prices
+# GET {{base}}/api/fuel-prices/latest?country=BD
+
+### 10) Calculate trip (use vehicleId from step 4)
+POST {{base}}/api/calculate-trip
+Content-Type: application/json
+
+{
+  "vehicleId": "REPLACE_WITH_VEHICLE_ID",
+  "tripKm": 15,
+  "pickupKm": 2,
+  "durationMinutes": 35,
+  "country": "BD"
+}

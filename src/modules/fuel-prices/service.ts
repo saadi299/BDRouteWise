@@ -22,14 +22,16 @@ export async function createFuelPrice(input: CreateFuelPriceInput) {
 export async function getLatestFuelPrices(countryCode: string, regionCode?: string) {
   const country = await prisma.country.findUnique({
     where: { code: countryCode.toUpperCase() },
-    include: { regions: regionCode ? { where: { code: regionCode } } : false },
   });
   if (!country) return null;
 
-  const regionId =
-    regionCode && country.regions?.length
-      ? country.regions[0].id
-      : undefined;
+  let regionId: string | null = null;
+  if (regionCode) {
+    const region = await prisma.region.findUnique({
+      where: { countryId_code: { countryId: country.id, code: regionCode } },
+    });
+    regionId = region?.id ?? null;
+  }
 
   const prices = await prisma.fuelPrice.findMany({
     where: {

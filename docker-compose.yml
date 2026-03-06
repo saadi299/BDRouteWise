@@ -1,0 +1,25 @@
+# Local development: PostgreSQL + app (optional)
+# Usage: docker compose up -d db   # then: npm run dev (with DATABASE_URL to db)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: bdroutewise
+      POSTGRES_PASSWORD: bdroutewise
+      POSTGRES_DB: bdroutewise
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  # Uncomment to run app in Docker (build first, run migrations manually or on startup)
+  # app:
+  #   build: .
+  #   ports:
+  #     - "3000:3000"
+  #   environment:
+  #     DATABASE_URL: postgresql://bdroutewise:bdroutewise@db:5432/bdroutewise?schema=public
+  #   depends_on:
+  #     - db
+
+volumes:
+  pgdata: {}
