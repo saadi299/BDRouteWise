@@ -75,7 +75,7 @@ All of the above are implemented only in server services; never in client or pub
 - **No formula leakage:** APIs return only numeric results and a generic breakdown (e.g. `distanceCost`, `timeCost`, `fuelCost`, `totalFare`, `currency`). No `pricePerKm`, `officialLPer100Km`, or raw config.
 - **Validation:** All inputs validated with Zod; invalid or out-of-range requests rejected with 400.
 - **Environment:** Secrets and DB URL in env vars; not committed.
-- **API design:** REST, predictable status codes; rate limiting and auth can be added at route or middleware level without changing services.
+- **API design:** REST, predictable status codes. Rate limiting and auth (e.g. API keys, JWT) can be added at route or Next.js middleware level without changing module services.
 
 ---
 

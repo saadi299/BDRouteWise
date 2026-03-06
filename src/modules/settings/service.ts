@@ -34,7 +34,7 @@ export async function ensureDefaultSettings() {
   if (existing) return existing;
   return prisma.pricingSetting.create({
     data: {
-      countryId: null as unknown as undefined,
+      countryId: null,
       enableDistancePricing: true,
       enableTimePricing: true,
       enableFuelPricing: false,
