@@ -2,6 +2,51 @@
 
 Global route-based pricing engine for ride-sharing platforms. Calculates trip fares server-side using configurable distance, time, and fuel components. Pricing logic is **never** exposed to clients.
 
+---
+
+## Run locally (easy setup)
+
+**Prerequisites:** Node.js 18+, Docker (for the database).
+
+**1. Install dependencies**
+```bash
+npm install
+```
+
+**2. Use the example env**
+```bash
+cp .env.example .env
+```
+Edit `.env` and set `DATABASE_URL`. For Docker Postgres (recommended), use:
+```env
+DATABASE_URL="postgresql://bdroutewise:bdroutewise@localhost:5432/bdroutewise?schema=public"
+```
+
+**3. Start PostgreSQL (Docker)**
+```bash
+docker compose up -d db
+```
+
+**4. Create database tables**
+```bash
+npx prisma db push
+```
+
+**5. Start the app**
+```bash
+npm run dev
+```
+Open **http://localhost:3000**. API base: **http://localhost:3000/api**.
+
+**6. Try the API**
+- `GET http://localhost:3000/api/settings` – ensure default settings exist
+- `POST http://localhost:3000/api/countries` with body `{"code":"BD","name":"Bangladesh","currency":"BDT"}`
+- See `docs/sample-requests.http` for more examples
+
+**Restart tip:** If you change `.env`, restart the dev server (`Ctrl+C`, then `npm run dev` again).
+
+---
+
 ## Tech stack
 
 - **Framework:** Next.js (App Router)
@@ -11,25 +56,9 @@ Global route-based pricing engine for ride-sharing platforms. Calculates trip fa
 - **Validation:** Zod
 - **API:** REST
 
-## Quick start
+## Quick start (summary)
 
-1. **Clone and install**
-   ```bash
-   npm install
-   ```
-
-2. **Database**
-   - Copy `.env.example` to `.env` and set `DATABASE_URL` (e.g. local PostgreSQL or `docker compose up -d db` then `postgresql://bdroutewise:bdroutewise@localhost:5432/bdroutewise`).
-   - Run migrations: `npx prisma migrate dev` (or `npx prisma db push` for dev).
-
-3. **Run**
-   ```bash
-   npm run dev
-   ```
-   API base: `http://localhost:3000`.
-
-4. **Seed (optional)**  
-   Create a global default settings row if none exists: call `GET /api/settings` once; the handler ensures a default. Then create a country, vehicle, and optionally fuel prices and regions. See `docs/sample-requests.http` and `docs/API.md`.
+Same as [Run locally](#run-locally-easy-setup) above: `npm install` → `cp .env.example .env` → `docker compose up -d db` → `npx prisma db push` → `npm run dev`. Call `GET /api/settings` once to create default settings; then use `docs/sample-requests.http` or `docs/API.md` to create countries, vehicles, and run calculations.
 
 ## Project layout
 
